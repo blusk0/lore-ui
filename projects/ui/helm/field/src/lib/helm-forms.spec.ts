@@ -198,6 +198,17 @@ describe('helm form primitives (composition)', () => {
     expect(checkbox.getAttribute('data-disabled')).toBe('true');
     expect(checkbox.hasAttribute('disabled')).toBe(true);
   });
+
+  it("draws dark's invalid border at 75%, which clears 1.4.11's 3:1", async () => {
+    const { el } = await setup();
+    const prefix = 'dark:data-[matches-spartan-invalid=true]:border-destructive';
+    const borders = [...el.querySelectorAll('[class]')].flatMap((node) =>
+      [...node.classList].filter((c) => c.startsWith(prefix)),
+    );
+
+    // Checkbox, switch and textarea. At 50% it measured 2.27–2.34:1.
+    expect(borders).toEqual([`${prefix}/75`, `${prefix}/75`, `${prefix}/75`]);
+  });
 });
 
 /** The two `HlmFieldError` forms side by side, so any divergence between them fails. */

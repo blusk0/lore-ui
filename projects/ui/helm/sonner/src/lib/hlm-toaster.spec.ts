@@ -21,11 +21,11 @@ import { HlmToasterImports } from '../index';
 class Host {}
 
 /**
- * The two axe rules brain's toast markup breaks, and nothing else may be added
- * to this list. See the test at the bottom of the file, which fails if either
- * one is ever fixed upstream.
+ * The one axe rule brain's toast markup still breaks, and nothing else may be
+ * added to this list. See the test at the bottom of the file, which fails if it
+ * is ever fixed upstream. (`list` was the second, until 970 C9.)
  */
-const BRAIN_LIST_MARKUP_RULES = ['aria-allowed-role', 'list'];
+const BRAIN_MARKUP_RULES = ['aria-allowed-role'];
 
 async function setup() {
   await TestBed.configureTestingModule({
@@ -148,36 +148,59 @@ describe('HlmToaster', () => {
       (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join('; ')}`,
     );
 
-    // Everything this repository owns is clean. The two exceptions below are
-    // brain's own markup and are named, not swept up.
+    // Everything this repository owns is clean. The one exception is brain's own
+    // markup and is named, not swept up.
     expect(
-      violations.filter((v) => !BRAIN_LIST_MARKUP_RULES.some((r) => v.startsWith(`${r}:`))),
+      violations.filter((v) => !BRAIN_MARKUP_RULES.some((r) => v.startsWith(`${r}:`))),
     ).toEqual([]);
   });
 
-  it("leaves exactly the two structural findings brain's own markup carries", async () => {
+  it('makes every child of the toast list a list item, however many toasts stack', async () => {
+    const { lists, toasts, speak } = await setup();
+
+    await speak(() => toast('Material saved.'));
+    await speak(() => toast.error("Couldn't archive this material."));
+    await speak(() => toast('Material restored.'));
+    expect(toasts().length).toBe(3);
+
+    // axe's `list` rule (WCAG 1.3.1) admits an `li` or an element whose role is
+    // `listitem`, and nothing else. Brain 1.3 puts its `brn-sonner-toast` host
+    // between the `ol` and the `li`, so the host is what must carry the role; an
+    // `ol` whose children are only `li` elements needs brain 1.11.3.
+    for (const list of lists()) {
+      expect(
+        [...list.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()),
+      ).toEqual([]);
+      for (const child of list.children) {
+        expect(child.tagName === 'LI' || child.getAttribute('role') === 'listitem').toBe(true);
+      }
+    }
+
+    // The role goes on the host only: the item inside is still the live region.
+    for (const announced of toasts()) {
+      expect(announced.tagName).toBe('LI');
+      expect(announced.parentElement?.getAttribute('role')).toBe('listitem');
+      expect(announced.getAttribute('role')).toBe('status');
+    }
+  });
+
+  it("leaves exactly the one structural finding brain's own markup carries", async () => {
     const { el, speak } = await setup();
     await speak(() => toast.error("Couldn't archive this material."));
 
     const result = await axe(el);
 
-    // `BrnSonnerToaster` renders `<ol><brn-sonner-toast><li role="status">…`, so
-    // the list's children are custom elements rather than list items (`list`) and
-    // the item carries a role `li` does not allow (`aria-allowed-role`). Both are
-    // inside a package under node_modules, which this repository never patches
-    // (030 C3, 130 D2) — the fix is upstream, and until it lands this is the
-    // honest record of it rather than a silently narrowed axe run.
+    // `BrnSonnerToaster` renders `<ol><brn-sonner-toast><li role="status">…`.
+    // The `li` carries a role `li` does not allow (`aria-allowed-role`, a
+    // best-practice rule rather than a WCAG one). It is inside a package under
+    // node_modules, which this repository never patches (030 C3, 130 D2), and
+    // re-roling the `li` would move the live region; brain 1.11.3 fixes it.
     //
-    // Neither finding is on the announcement path: the toast is still an atomic
-    // live region with the right politeness, which the tests above assert
-    // directly, and a screen reader announces it through that region and not
-    // through the list. The impact is that the stack does not report "1 of 3".
+    // `list` is absent because the toaster names each host a list item (970 C9).
     //
     // This assertion is deliberately an equality and not a subset: when a brain
-    // upgrade fixes either one, this test fails and the allowance above is
+    // upgrade fixes the finding, this test fails and the allowance above is
     // deleted rather than outliving the defect it excuses.
-    expect([...new Set(result.violations.map((v) => v.id))].sort()).toEqual(
-      BRAIN_LIST_MARKUP_RULES,
-    );
+    expect([...new Set(result.violations.map((v) => v.id))].sort()).toEqual(BRAIN_MARKUP_RULES);
   });
 });

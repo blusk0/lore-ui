@@ -1,10 +1,14 @@
 import type { NumberInput } from '@angular/cdk/coercion';
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   numberAttribute,
+  Renderer2,
 } from '@angular/core';
 import { BrnSonnerImports, type ToastOptions, type ToasterProps } from '@spartan-ng/brain/sonner';
 import { hlm } from '@lore/ui/helm/utils';
@@ -39,6 +43,16 @@ import type { ClassValue } from 'clsx';
  * along with whether a bottom-right stack overlaps a control. Brain owns that
  * markup and is an npm dependency, so the fix if one is ever needed is upstream,
  * never a patch under node_modules.
+ *
+ * ## Each toast is a list item (970 C9)
+ *
+ * Brain 1.3 renders `<ol><brn-sonner-toast><li role="status">…`, so the list's
+ * children are bare custom elements and axe fails the `list` rule (WCAG 1.3.1).
+ * Brain gives the toast host no bindings and helm cannot reach into its template,
+ * so `_markToastsAsListItems` names each host `role="listitem"` after render.
+ * The `li` inside keeps `role="status"` and its `aria-live`, so the announcement
+ * path is untouched. Brain 1.11.3 renders `li[brnSonnerToast]` itself; delete this
+ * when the workspace moves to it.
  *
  * ## Restyled onto the lore token layer, through brain's own hooks
  *
@@ -138,4 +152,20 @@ export class HlmToaster {
   }));
 
   protected readonly _computedClass = computed(() => hlm(this.userClass()));
+
+  private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly _renderer = inject(Renderer2);
+
+  constructor() {
+    afterEveryRender({ write: () => this._markToastsAsListItems() });
+  }
+
+  private _markToastsAsListItems(): void {
+    const hosts = this._host.nativeElement.querySelectorAll(
+      '[data-sonner-toaster] > brn-sonner-toast:not([role])',
+    );
+    for (const toastHost of hosts) {
+      this._renderer.setAttribute(toastHost, 'role', 'listitem');
+    }
+  }
 }

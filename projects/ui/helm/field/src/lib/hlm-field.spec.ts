@@ -197,8 +197,8 @@ describe('HlmField', () => {
 
     // The message ink is --destructive-soft-fg, read through var() rather than a
     // minted utility (tokens.css says that token is deliberately unregistered).
-    // `text-destructive` would be the obvious choice and measures 4.38:1 on the
-    // page surface — below AA, the same trap the token was created for.
+    // `text-destructive` would be the obvious choice and clears AA on the page
+    // (5.78:1 light), but the soft ink is stronger there (7.68:1).
     const messages = el.querySelector('[data-slot="field-messages"] p')!;
     expect(messages.getAttribute('class')).toContain('text-(--destructive-soft-fg)');
 

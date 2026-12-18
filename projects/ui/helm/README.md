@@ -43,6 +43,10 @@ styled layer. Plan: `plans/120-design-system-components.md` (D2/D3).
    (`default`/`destructive`/`outline`/`ghost`) must never reach lore's public API.
 8. **Never `::ng-deep`** or global CSS against helm internals. These are owned files —
    edit them directly.
+9. **Destructive contrast.** Generated helm inks a red wash with `text-destructive` and
+   draws dark's invalid border at `border-destructive/50`; both fail. Ink a wash with
+   `text-(--destructive-soft-fg)`, and draw the dark invalid border at
+   `border-destructive/75` (3.55:1 at the lowest; `/50` is 2.27–2.34:1, under 1.4.11's 3:1).
 
 ## Rulings
 
@@ -77,7 +81,7 @@ styled layer. Plan: `plans/120-design-system-components.md` (D2/D3).
   emitted before `focus:` and `data-[highlighted]:`, so a row that is both paints
   `--accent`. `HlmSelectItem` and `HlmCommandItem` carry no hover fill at all. A
   destructive menu item keeps its own wash on hover and focus, inked with
-  `--destructive-soft-fg` (`--destructive` on that wash is 3.94:1).
+  `--destructive-soft-fg` (`--destructive` on that wash is 5.13:1 light but 4.05:1 dark).
   A calendar day hovers `bg-muted` too, so only today takes `bg-accent`; a hovered
   today or chosen day keeps its own fill, because those rules are emitted later.
   An outside-month day is quieter by colour alone (`text-muted-foreground`, 5.51 / 6.48:1

@@ -580,8 +580,8 @@
      bg-destructive at this size shouts at a maker who mostly needs to read the
      problem title and the trace id under it. The ink is --destructive-soft-fg
      rather than --destructive for the reason recorded on that token — bare
-     --destructive on its own wash is 4.06:1 in light and fails AA. This pairing
-     measures 7.28:1 light and 7.80:1 dark. */
+     --destructive on a wash of itself fails AA by 20% in light. This pairing
+     measures 7.08:1 light and 7.80:1 dark over a card. */
   .lore-table tbody td.lore-table-state[data-state='error'] {
     background-color: color-mix(in oklab, var(--destructive) 8%, transparent);
     color: var(--destructive-soft-fg);

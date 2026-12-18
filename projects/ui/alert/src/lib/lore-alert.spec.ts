@@ -171,7 +171,8 @@ describe('LoreAlert', () => {
     const classes = refusal()!.getAttribute('class') ?? '';
     // The pairing tokens.css measured for the table's failure body: 8% of
     // --destructive under --destructive-soft-fg. `text-destructive` on the same
-    // wash is 4.06:1 and fails AA — the trap that token was created for.
+    // wash is only 5.00:1 on the light page and fails AA on a 20% wash — the trap
+    // that token was created for.
     expect(classes).toContain('bg-destructive/8');
     expect(classes).toContain('text-(--destructive-soft-fg)');
 

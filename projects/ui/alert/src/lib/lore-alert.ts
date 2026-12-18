@@ -11,9 +11,10 @@ export type LoreAlertTone = 'danger' | 'warning' | 'success' | 'info';
 const TONE_CLASSES: Record<LoreAlertTone, string> = {
   // The wash and the ink are the pairing the token layer already measured for
   // the table's failure body: 8% of --destructive under --destructive-soft-fg is
-  // 7.28:1 in light and 7.80:1 in dark. Plain `text-destructive` on the same
-  // wash is 4.06:1 and fails AA, which is the trap --destructive-soft-fg was
-  // created for (tokens.css).
+  // 6.65 / 7.08:1 in light (page / card) and 7.23–8.67:1 in dark. Plain
+  // `text-destructive` there clears AA only narrowly (5.00:1 light on the page,
+  // 4.86:1 dark on a popover) and fails on a 20% wash, the trap
+  // --destructive-soft-fg was created for (tokens.css).
   danger: 'border-destructive/30 bg-destructive/8 text-(--destructive-soft-fg)',
   // The same idiom on the amber hue: --warning-soft-fg on an 8% --warning wash
   // is 4.91:1 in light and 10.98:1 in dark; --warning itself there is 3.24:1.

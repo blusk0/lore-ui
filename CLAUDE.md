@@ -49,6 +49,6 @@ identities: TS2345 / NG3004 / NG0203); the tarball is the fix, not an inconvenie
 No enforcement hook here yet; route by the same concerns as the app repos: theme CSS →
 `tailwind`, `projects/ui/helm/**` and `components.json` → `spartan-ui`, lore-tier components →
 `angular`, workspace config (`package.json`, `angular.json`, `tsconfig*.json`, `ng-package.json`)
-→ `build-tooling`. Specialists should read `lore-inventory/.blusk/practices/tailwind/` before
+→ `build-tooling`. Specialists should read `lore-inventory/.loreai/practices/tailwind/` before
 theme work — it holds the measured contrast floor and scanner traps until this repo grows its
 own practices layer.

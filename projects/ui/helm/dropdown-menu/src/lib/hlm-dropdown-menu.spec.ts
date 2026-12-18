@@ -110,7 +110,7 @@ describe('HlmDropdownMenu', () => {
         .filter((c) => c.startsWith(`data-[variant=destructive]:${variant}:`))
         .map((c) => c.slice(`data-[variant=destructive]:${variant}:`.length));
 
-    // --destructive on its own wash is 3.94:1 light; the soft ink is 7.06 / 6.03:1.
+    // --destructive on its own wash is 5.13:1 light but 4.05:1 dark; the soft ink is 6.82 / 6.03:1.
     for (const state of ['hover', 'focus']) {
       expect(on(state)).toEqual(['bg-destructive/10', 'text-(--destructive-soft-fg)']);
     }

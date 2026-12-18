@@ -32,4 +32,23 @@ describe('HlmSelectTrigger', () => {
     // Nor does it carry HlmButton's own press utility.
     expect([...button.classList].some((c) => c.includes('translate'))).toBe(false);
   });
+
+  it("draws dark's invalid border at 75%, which clears 1.4.11's 3:1", async () => {
+    await TestBed.configureTestingModule({
+      imports: [Host],
+      providers: [provideZonelessChangeDetection()],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-slot="select-trigger"]',
+    )!;
+
+    expect(
+      [...button.classList].filter((c) =>
+        c.startsWith('dark:data-[matches-spartan-invalid=true]:border-destructive'),
+      ),
+    ).toEqual(['dark:data-[matches-spartan-invalid=true]:border-destructive/75']);
+  });
 });

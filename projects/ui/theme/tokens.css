@@ -171,17 +171,21 @@
      seen. gray-800 on it 12.38:1, --foreground 15.20:1. */
   --accent: var(--primary-100);
   --accent-foreground: var(--gray-800);
-  --destructive: var(--danger-500);
-  /* light --destructive is a mid-dark red → white ink (4.57:1, AA) */
+  /* One token, both an ink (`text-destructive`, refusal text) and a fill. As
+     ink: 5.78:1 on the page, 6.15:1 on a card or popover; white on it 6.15:1.
+     danger-500 failed as ink on the page at 4.29:1. Same step as the light
+     danger fill in the variant matrix. */
+  --destructive: var(--danger-600);
   --destructive-foreground: white;
   /* Readable destructive ink for a *tinted* surface, as opposed to a solid fill.
      --destructive-foreground answers "what sits on bg-destructive"; this answers
      "what sits on a faint wash of it" — the table's failure body, and any soft
      danger surface after it. The two cannot be the same token: white ink on an
-     8% wash is unreadable, and --destructive itself only manages 4.06:1 there —
-     below AA, which is what rules out the obvious `color: var(--destructive)`.
-     Same idiom and same job as --vc-soft-fg in the variant matrix below, which
-     is where the name comes from. On the failure body's wash: 7.28:1. */
+     8% wash is unreadable, and --destructive itself manages only 5.00:1 on its
+     8% wash over the page and fails AA by a 20% wash (3.99:1; it measured 4.06
+     on 8% at danger-500). Same idiom and same job as --vc-soft-fg in the variant
+     matrix below, which is where the name comes from. On the failure body's
+     wash: 7.08:1 over a card, 6.65:1 over the page. */
   --destructive-soft-fg: var(--danger-700);
   /* warning: the amber ramp is intrinsically light, so (unlike destructive)
      it takes dark ink in BOTH themes. Light uses warning-600 so `text-warning`
@@ -246,6 +250,7 @@
      --muted-foreground (a command shortcut on a hovered row) 5.31:1. */
   --accent: oklch(0.3 0.045 264);
   --accent-foreground: var(--gray-100);
+  /* As ink: 6.28 / 5.76 / 5.36:1 on page / card / popover. */
   --destructive: var(--danger-400);
   /* dark --destructive is a LIGHT red — white ink fails AA here (3.11:1).
      Deep tinted ink instead (5.61:1), matching the --vc-on idiom used by warning. */
